@@ -1,14 +1,89 @@
-const menu = document.querySelector('.menu-toggle');
-const navigation = document.querySelector('#navigation');
-menu.addEventListener('click', () => {
-  const expanded = menu.getAttribute('aria-expanded') === 'true';
-  menu.setAttribute('aria-expanded', String(!expanded));
-  navigation.classList.toggle('is-open', !expanded);
+const theme = document.querySelector('#theme');
+function setTheme(dark) {
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.querySelector('meta[name=theme-color]').content = dark ? '#101723' : '#ffffff';
+  theme.setAttribute('aria-pressed', String(dark));
+}
+setTheme(document.documentElement.dataset.theme === 'dark');
+theme.addEventListener('click', () => {
+  setTheme(document.documentElement.dataset.theme !== 'dark');
+  try { localStorage.setItem('theme', document.documentElement.dataset.theme); } catch {}
 });
-navigation.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
-  navigation.classList.remove('is-open');
-  menu.setAttribute('aria-expanded', 'false');
-}));
+
+const menu = document.querySelector('.menu-toggle');
+const navigation = document.getElementById('navigation');
+function setOpen(value) {
+  menu.setAttribute('aria-expanded', String(value));
+  navigation.classList.toggle('is-open', value);
+}
+document.addEventListener('click', e => {
+  const opening = menu.contains(e.target) && !navigation.classList.contains('is-open');
+  setOpen(opening);
+  if (opening && e.detail === 0) navigation.querySelector('a').focus();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && navigation.classList.contains('is-open')) {
+    setOpen(false);
+    menu.focus();
+  }
+});
+document.addEventListener('focusin', e => {
+  if (!navigation.contains(e.target) && !menu.contains(e.target)) setOpen(false);
+});
+const sections = [...document.querySelectorAll('nav a,.contact-link')].map(link => [link,document.querySelector(link.hash)]);
+function highlight() {
+  const current = window.scrollY + innerHeight >= document.documentElement.scrollHeight-2
+    ? sections.at(-1) : sections.findLast(([,s]) => s.getBoundingClientRect().top <= 130);
+  for (const pair of sections) {
+    if (pair===current) pair[0].setAttribute('aria-current','location');
+    else pair[0].removeAttribute('aria-current');
+  }
+}
+window.addEventListener('scroll',highlight,{passive:true});
+window.addEventListener('resize',highlight);
+window.addEventListener('load',highlight);
+
+document.querySelectorAll('[data-modal]').forEach(button => {
+  const dialog = document.getElementById(button.dataset.modal);
+  const player = dialog.querySelector('.player');
+  button.addEventListener('click', () => {
+    if (player) {
+      const iframe = document.createElement('iframe');
+      iframe.src = 'https://www.youtube-nocookie.com/embed/'+player.dataset.video+'?autoplay=1';
+      iframe.title = player.dataset.videoTitle;
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture; web-share';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.allowFullscreen = true;
+      player.replaceChildren(iframe);
+    }
+    dialog.showModal();
+  });
+  dialog.addEventListener('close', () => player?.replaceChildren());
+  dialog.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', e => {
+    if(e.target === dialog) dialog.close();
+  });
+});
+document.querySelectorAll('.copy-citation').forEach(button => {
+  const label = button.querySelector('span');
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(button.dataset.citation);
+      document.getElementById('copy-status').textContent = 'Citation copied to clipboard.';
+      label.textContent = 'Copied!';
+      setTimeout(() => {label.textContent='Copy citation';},2000);
+    } catch {
+      const area = button.closest('article').querySelector('textarea') || document.createElement('textarea');
+      area.readOnly = true;
+      area.value = button.dataset.citation;
+      area.setAttribute('aria-label','Select and copy citation');
+      button.parentElement.after(area);
+      area.select();
+    }
+  });
+});
+
+
 function filterGroup(buttonAttribute, itemsSelector, categoryAttribute, liveSelector, noun) {
   const buttons = document.querySelectorAll(`[${buttonAttribute}]`);
   const items = document.querySelectorAll(itemsSelector);
@@ -31,115 +106,10 @@ function revealLinkedProject() {
   const project = document.getElementById(location.hash.slice(1));
   if (!project) return;
   showResearch('all');
-  const details = project.querySelector('details');
-  if (details) details.open = true;
   requestAnimationFrame(() => project.scrollIntoView({block:'start'}));
 }
 window.addEventListener('hashchange', revealLinkedProject);
 revealLinkedProject();
-document.querySelectorAll('.copy-citation').forEach(button => {
-  button.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(button.dataset.citation);
-      document.querySelector('#copy-status').textContent = 'Citation copied to clipboard.';
-      button.textContent = 'Copied ✓';
-      setTimeout(() => { button.textContent = 'Copy citation'; }, 2200);
-    } catch {
-      document.querySelector('#copy-status').textContent = button.dataset.citation;
-    }
-  });
-});
-const sectionLinks = [...navigation.querySelectorAll('a')];
-const observer = new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if (!entry.isIntersecting) return;
-    sectionLinks.forEach(link => {
-      const active = link.getAttribute('href') === `#${entry.target.id}`;
-      link.classList.toggle('active', active);
-      if (active) link.setAttribute('aria-current','location'); else link.removeAttribute('aria-current');
-    });
-  });
-}, {rootMargin:'-10% 0px -65% 0px', threshold:0});
-sectionLinks.forEach(link => { const section = document.querySelector(link.getAttribute('href')); if(section) observer.observe(section); });
-
-// Load third-party players only after a visitor chooses to play a demo.
-document.querySelectorAll('.video-preview').forEach(button => {
-  button.addEventListener('click', () => {
-    const iframe = document.createElement('iframe');
-    iframe.src = `https://www.youtube-nocookie.com/embed/${button.dataset.video}?autoplay=1`;
-    iframe.title = button.dataset.videoTitle;
-    iframe.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share';
-    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-    iframe.allowFullscreen = true;
-    iframe.className = 'video-player';
-    button.replaceWith(iframe);
-    iframe.focus();
-  });
-});
-
-// A small, decorative spatial graphic. No user data or external requests.
-(() => {
-  const canvas = document.getElementById('research-canvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let width = 0, height = 0, frame = 0, visible = true, phase = 0, last = 0;
-  const corners = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
-  const edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
-  function draw(t) {
-    ctx.clearRect(0, 0, width, height);
-    const cx = width * .53, cy = height * .5, scale = height * .255;
-    const yaw = .45 + t * .22, pitch = -.35 + Math.sin(t * .25) * .12;
-    const project = ([x,y,z]) => {
-      const rx = x * Math.cos(yaw) + z * Math.sin(yaw);
-      const rz = -x * Math.sin(yaw) + z * Math.cos(yaw);
-      const ry = y * Math.cos(pitch) - rz * Math.sin(pitch);
-      const depth = y * Math.sin(pitch) + rz * Math.cos(pitch);
-      const perspective = 4 / (4 + depth * .35);
-      return [cx + rx * scale * perspective, cy + ry * scale * perspective, depth];
-    };
-    const points = corners.map(project);
-    ctx.lineWidth = 1;
-    edges.forEach(([a,b]) => {
-      ctx.strokeStyle = `rgba(32,91,84,${.27 + (points[a][2] + points[b][2] + 3) * .06})`;
-      ctx.beginPath();ctx.moveTo(points[a][0],points[a][1]);ctx.lineTo(points[b][0],points[b][1]);ctx.stroke();
-    });
-    for (let i = 0; i < 5; i++) {
-      const angle = i * Math.PI * 2 / 5 + t * .15;
-      const x = cx + Math.cos(angle) * width * .40;
-      const y = cy + Math.sin(angle) * height * .33;
-      const p = points[(i * 3) % points.length];
-      ctx.strokeStyle = 'rgba(32,91,84,.13)';ctx.setLineDash([2,4]);
-      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(p[0],p[1]);ctx.stroke();ctx.setLineDash([]);
-      ctx.fillStyle = 'rgba(32,91,84,.48)';ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fill();
-      const progress = (t * .16 + i * .21) % 1;
-      ctx.fillStyle = 'rgba(32,91,84,.52)';ctx.beginPath();ctx.arc(x+(p[0]-x)*progress,y+(p[1]-y)*progress,1.4,0,Math.PI*2);ctx.fill();
-    }
-    points.forEach(([x,y,z]) => {
-      ctx.fillStyle = '#f9f9f6';ctx.beginPath();ctx.arc(x,y,3.2,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle = `rgba(32,91,84,${.55+(z+2)*.09})`;ctx.beginPath();ctx.arc(x,y,2.1,0,Math.PI*2);ctx.fill();
-    });
-  }
-  function tick(now) {
-    if (last) phase += Math.min(now-last,50)/1000;
-    last=now;draw(phase);frame=requestAnimationFrame(tick);
-  }
-  function sync() {
-    cancelAnimationFrame(frame);last=0;draw(phase);
-    if (visible && !document.hidden && !reduced.matches) frame=requestAnimationFrame(tick);
-  }
-  function resize() {
-    const box=canvas.getBoundingClientRect(), dpr=Math.min(window.devicePixelRatio||1,2);
-    width=box.width;height=box.height;canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
-    ctx.setTransform(dpr,0,0,dpr,0,0);draw(phase);
-  }
-  new ResizeObserver(resize).observe(canvas);
-  new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();}).observe(canvas);
-  reduced.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);
-  resize();sync();
-})();
-
 (() => {
   const url = 'https://rongxiang-zeng.github.io/';
   const title = 'Rongxiang Zeng | Robot Learning, World Models & Spatial Intelligence';
