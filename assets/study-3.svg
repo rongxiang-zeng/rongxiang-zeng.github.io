@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="200" viewBox="0 0 240 200" stroke="#14747e" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+ <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".65" fill="#14747e" stroke="none"/></pattern>
+</defs>
+<path fill="#e6f8f6" stroke="none" d="M0 0h240v200H0z"/>
+<path fill="url(#dots)" opacity=".18" stroke="none" d="M0 0h240v200H0z"/>
+<g transform="translate(39 140)">
+ <path d="M0 0v12l64 32V32z" fill="#97dedb"/>
+ <path d="M64 44V32l17-8V36z" fill="#55b5bc"/>
+ <path d="M0 0l17-8 64 32-17 8z" fill="#eaffff"/>
+ <path d="M0 0l17-8 64 32-17 8z" fill="url(#dots)"/>
+</g>
+<g transform="translate(55 121)">
+ <path d="M0 0v12l64 32V32z" fill="#97dedb"/>
+ <path d="M64 44V32l17-8V36z" fill="#55b5bc"/>
+ <path d="M0 0l17-8 64 32-17 8z" fill="#eaffff"/>
+ <path d="M0 0l17-8 64 32-17 8z" fill="url(#dots)"/>
+</g>
+<g transform="translate(71 102)">
+ <path d="M0 0v12l64 32V32z" fill="#97dedb"/>
+ <path d="M64 44V32l17-8V36z" fill="#55b5bc"/>
+ <path d="M0 0l17-8 64 32-17 8z" fill="#eaffff"/>
+ <path d="M0 0l17-8 64 32-17 8z" fill="url(#dots)"/>
+</g>
+<g transform="translate(87 83)">
+ <path d="M0 0v12l64 32V32z" fill="#97dedb"/>
+ <path d="M64 44V32l17-8V36z" fill="#55b5bc"/>
+ <path d="M0 0l17-8 64 32-17 8z" fill="#eaffff"/>
+ <path d="M0 0l17-8 64 32-17 8z" fill="url(#dots)"/>
+</g>
+<g transform="translate(103 64)">
+ <path d="M0 0v12l64 32V32z" fill="#97dedb"/>
+ <path d="M64 44V32l17-8V36z" fill="#55b5bc"/>
+ <path d="M0 0l17-8 64 32-17 8z" fill="#eaffff"/>
+ <path d="M0 0l17-8 64 32-17 8z" fill="url(#dots)"/>
+</g>
+<g transform="translate(119 45)">
+ <path d="M0 0v12l64 32V32z" fill="#97dedb"/>
+ <path d="M64 44V32l17-8V36z" fill="#55b5bc"/>
+ <path d="M0 0l17-8 64 32-17 8z" fill="#eaffff"/>
+ <path d="M0 0l17-8 64 32-17 8z" fill="url(#dots)"/>
+</g>
+<path d="M39 140V76l97-51m57 43-82 109M39 140l80-115M70 154l80-115" stroke-dasharray="3 5"/>
+</svg>
